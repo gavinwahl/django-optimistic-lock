@@ -56,14 +56,18 @@ class VersionedMixin(object):
     ConcurrentUpdate will be raised.
     """
 
-    def _do_update(self, base_qs, using, pk_val, values, update_fields, forced_update):
+    def _do_update(self, base_qs, using, pk_val, values, update_fields, forced_update, *args, **kwargs):
+        # Django 6.0 added a `returning_fields` argument to _do_update, and
+        # other versions may add more. Anything we don't use ourselves is
+        # passed through to Django untouched via *args and **kwargs.
         version_field = self.get_version_field()
 
         # _do_update is called once for each model in the inheritance
         # hierarchy. We only care about the model with the version field.
         if version_field.model != base_qs.model:
             return super(VersionedMixin, self)._do_update(
-                base_qs, using, pk_val, values, update_fields, forced_update)
+                base_qs, using, pk_val, values, update_fields, forced_update,
+                *args, **kwargs)
 
         if version_field.attname in self.get_deferred_fields():
             # With a deferred VersionField, it's not possible to do any
@@ -90,12 +94,14 @@ class VersionedMixin(object):
                 setattr(self, version_field.attname, old_version + 1)
 
         updated = super(VersionedMixin, self)._do_update(
-            base_qs=base_qs.filter(**{version_field.attname: old_version}),
-            using=using,
-            pk_val=pk_val,
-            values=values,
-            update_fields=update_fields if values else None,  # Make sure base_qs is always checked
-            forced_update=forced_update
+            base_qs.filter(**{version_field.attname: old_version}),
+            using,
+            pk_val,
+            values,
+            update_fields if values else None,  # Make sure base_qs is always checked
+            forced_update,
+            *args,
+            **kwargs
         )
 
         if not updated and base_qs.filter(pk=pk_val).exists():

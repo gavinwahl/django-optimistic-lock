@@ -4,7 +4,8 @@ CHANGES
 1.0.1 (unreleased)
 ------------------
 
-- Nothing changed yet.
+- Django 6.0 support: ``VersionedMixin._do_update`` accepts and passes through
+  the new ``returning_fields`` argument.
 
 
 1.0.0 (2019-01-02)
