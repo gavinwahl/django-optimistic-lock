@@ -4,7 +4,10 @@ CHANGES
 2.0.1 (unreleased)
 ------------------
 
-- Nothing changed yet.
+- A save that raises ``ConcurrentUpdate`` leaves the instance's version
+  unchanged. Before, the failed save incremented it. Saving the same instance
+  again could then succeed and overwrite the changes it had conflicted with.
+  (#12)
 
 
 2.0.0 (2026-12-01)
