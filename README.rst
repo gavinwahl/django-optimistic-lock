@@ -1,8 +1,8 @@
 django-optimistic-lock
 ======================
 
-.. image:: https://secure.travis-ci.org/gavinwahl/django-optimistic-lock.png?branch=master
-   :target: https://travis-ci.org/gavinwahl/django-optimistic-lock
+.. image:: https://github.com/gavinwahl/django-optimistic-lock/actions/workflows/test.yml/badge.svg?branch=master
+   :target: https://github.com/gavinwahl/django-optimistic-lock/actions/workflows/test.yml
 
 Implements an offline optimistic lock [1]_ for Django models.
 

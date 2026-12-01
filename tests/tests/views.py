@@ -8,5 +8,5 @@ form = UpdateView.as_view(
     form_class=SimpleForm,
     model=SimpleModel,
     template_name='form.html',
-    success_url='/form/%(id)s/',
+    success_url='/form/{id}/',
 )
