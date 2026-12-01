@@ -92,6 +92,8 @@ class VersionedMixin(object):
         # old version, we can't increment there.
         old_version = version_field.value_from_object(self)
 
+        new_version = old_version
+
         # so increment it here instead. Now old_version is reliable.
         for i, value_tuple in enumerate(values):
             if isinstance(value_tuple[0], VersionField):
@@ -101,7 +103,7 @@ class VersionedMixin(object):
                     value_tuple[1],
                     value_tuple[2] + 1,
                 )
-                setattr(self, version_field.attname, old_version + 1)
+                new_version = old_version + 1
 
         updated = super(VersionedMixin, self)._do_update(
             base_qs=base_qs.filter(**{version_field.attname: old_version}),
@@ -115,6 +117,10 @@ class VersionedMixin(object):
 
         if not updated and base_qs.filter(pk=pk_val).exists():
             raise ConcurrentUpdate
+
+        # An instance whose save failed must keep the version it read.
+        # Its next save must fail too.
+        setattr(self, version_field.attname, new_version)
 
         return updated
 

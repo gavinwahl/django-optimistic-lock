@@ -66,10 +66,16 @@ class OolTests(TestCase):
         y = refetch(x)
         y.save()
 
-        with self.assertRaises(ConcurrentUpdate):
-            with transaction.atomic():
-                x.save()
-        self.assertEqual(refetch(x).name, 'foo')
+        stale_version = x.version
+        x.name = 'bar'
+
+        # Every save of a stale instance raises ConcurrentUpdate.
+        for _ in range(2):
+            with self.assertRaises(ConcurrentUpdate):
+                with transaction.atomic():
+                    x.save()
+            self.assertEqual(x.version, stale_version)
+            self.assertEqual(refetch(x).name, 'foo')
 
     def test_version_matches_after_insert(self):
         x = SimpleModel(name='foo')
