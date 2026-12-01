@@ -1,10 +1,9 @@
-from django.conf.urls import url
-
 from django.contrib import admin
+from django.urls import path
 
 from . import views
 
 urlpatterns = [
-    url(r'^form/(?P<pk>.+)/$', views.form),
-    url(r'^admin/', admin.site.urls),
+    path('form/<pk>/', views.form),
+    path('admin/', admin.site.urls),
 ]
