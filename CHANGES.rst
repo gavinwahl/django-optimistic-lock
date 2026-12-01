@@ -1,7 +1,7 @@
 CHANGES
 =======
 
-2.0.0 (unreleased)
+2.0.0 (2026-12-01)
 ------------------
 
 - Django 6.0 support: ``VersionedMixin._do_update`` accepts and passes through
